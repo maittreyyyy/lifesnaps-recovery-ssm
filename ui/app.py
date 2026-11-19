@@ -39,11 +39,7 @@ h1, h2, h3, .serif {{ font-family: 'Fraunces', Georgia, serif !important; color:
 .ribbon {{ display: flex; gap: 6px; align-items: flex-end; }}
 .ribbon .d {{ flex: 1; text-align: center; font-size: 0.7rem; color: {MUTED}; }}
 .ribbon .b {{ border-radius: 8px; margin-bottom: 6px; }}
-.stTabs [data-baseweb="tab-list"] {{ gap: 6px; }}
-.stTabs button[data-baseweb="tab"] {{ background: #F1EBDD; border-radius: 999px; padding: 6px 20px !important; height: auto; }}
-.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {{ display: none; }}
-.stTabs button[aria-selected="true"] {{ background: {INK} !important; color: {PAPER} !important; }}
-.stTabs [aria-selected="true"] p {{ color: {PAPER} !important; }}
+.stTabs button p {{ font-size: 1rem; font-weight: 600; }}
 </style>
 """, unsafe_allow_html=True)
 

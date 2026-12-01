@@ -1,0 +1,192 @@
+{
+ "chosen": "sleep + calories + HR zone minutes",
+ "models": [
+  {
+   "model": "D3: sleep + steps",
+   "inputs": [
+    "minutesAsleep",
+    "steps_prev"
+   ],
+   "params": 21,
+   "BIC": 36090.03611884052,
+   "phi": 0.3293659655216295,
+   "half_life_days": 0.6241275435798294,
+   "q": 0.7512435280636919,
+   "effects": {
+    "minutesAsleep": 0.17620929040020525,
+    "steps_prev": -0.1474664116484894
+   },
+   "loadings": {
+    "hr_nadir": -1.0,
+    "rmssd_mean": 0.7297183380632971,
+    "hr_drop": -0.003409135947626234,
+    "deep_frac": -0.11190091814053672,
+    "wake_per_h": 0.013832006654078077,
+    "temp_mean": -0.15133950183194897,
+    "nadir_frac": -0.11084217018824845,
+    "rmssd_late_minus_early": -0.025024283279599057,
+    "deep_first_half": -0.1332116703990408
+   },
+   "noise": {
+    "hr_nadir": 0.08051391751975234,
+    "rmssd_mean": 0.4815981569689368,
+    "hr_drop": 0.9139468306025498,
+    "deep_frac": 0.9585686769856537,
+    "wake_per_h": 0.9254130540382576,
+    "temp_mean": 0.9159937850490412,
+    "nadir_frac": 0.9522850475155553,
+    "rmssd_late_minus_early": 0.9319384310662827,
+    "deep_first_half": 0.9549537734300315
+   },
+   "test_rmse_hr_nadir": 0.8932105460881211,
+   "test_rmse_rmssd_mean": 0.9942296195248749
+  },
+  {
+   "model": "+ vigorous + HR zone minutes",
+   "inputs": [
+    "minutesAsleep",
+    "steps_prev",
+    "vigorous",
+    "hr_zone_high"
+   ],
+   "params": 23,
+   "BIC": 36072.665301101086,
+   "phi": 0.3211693321755916,
+   "half_life_days": 0.6102793169789495,
+   "q": 0.7524716566142372,
+   "effects": {
+    "minutesAsleep": 0.1844041608753035,
+    "steps_prev": -0.08322276741914662,
+    "vigorous": -0.03852934703132015,
+    "hr_zone_high": -0.13828297860985128
+   },
+   "loadings": {
+    "hr_nadir": -1.0,
+    "rmssd_mean": 0.7157505469270905,
+    "hr_drop": -0.004795885652905788,
+    "deep_frac": -0.10978394096826094,
+    "wake_per_h": 0.013325685596269567,
+    "temp_mean": -0.14829427136273263,
+    "nadir_frac": -0.1091435280173368,
+    "rmssd_late_minus_early": -0.024555935615522866,
+    "deep_first_half": -0.13094857361031478
+   },
+   "noise": {
+    "hr_nadir": 0.062106295656956995,
+    "rmssd_mean": 0.49114894761424877,
+    "hr_drop": 0.9140069916525835,
+    "deep_frac": 0.9588344805022134,
+    "wake_per_h": 0.9254883166274044,
+    "temp_mean": 0.9164253646757007,
+    "nadir_frac": 0.9524880771806975,
+    "rmssd_late_minus_early": 0.9319504472154199,
+    "deep_first_half": 0.955253667363435
+   },
+   "test_rmse_hr_nadir": 0.8910937469216724,
+   "test_rmse_rmssd_mean": 0.9969078868752592,
+   "hr_floor_mse_change_vs_D3": [
+    -0.0037770138401337612,
+    -0.0239068097629395,
+    0.017734353538506765
+   ]
+  },
+  {
+   "model": "intensity instead of steps",
+   "inputs": [
+    "minutesAsleep",
+    "vigorous",
+    "moderate",
+    "hr_zone_high",
+    "exercise"
+   ],
+   "params": 24,
+   "BIC": 36076.63400044177,
+   "phi": 0.32058722607504164,
+   "half_life_days": 0.6093061201595834,
+   "q": 0.7570716374313405,
+   "effects": {
+    "minutesAsleep": 0.18325656034791282,
+    "vigorous": 0.010201003791440393,
+    "moderate": -0.11791538612942176,
+    "hr_zone_high": -0.13817536436046932,
+    "exercise": -0.04788166645114709
+   },
+   "loadings": {
+    "hr_nadir": -1.0,
+    "rmssd_mean": 0.7108739716741906,
+    "hr_drop": -0.004976055639753769,
+    "deep_frac": -0.10852101045476108,
+    "wake_per_h": 0.012863256109589282,
+    "temp_mean": -0.14696595039905855,
+    "nadir_frac": -0.10829314368389281,
+    "rmssd_late_minus_early": -0.024108550468467504,
+    "deep_first_half": -0.12983935298252613
+   },
+   "noise": {
+    "hr_nadir": 0.05493064679600965,
+    "rmssd_mean": 0.49453469669073646,
+    "hr_drop": 0.9139885458758518,
+    "deep_frac": 0.9589693516736802,
+    "wake_per_h": 0.9254850582808536,
+    "temp_mean": 0.9165675532623927,
+    "nadir_frac": 0.9525420489260034,
+    "rmssd_late_minus_early": 0.9321403918257571,
+    "deep_first_half": 0.9553567209830244
+   },
+   "test_rmse_hr_nadir": 0.8900822735305175,
+   "test_rmse_rmssd_mean": 0.9976723013955352,
+   "hr_floor_mse_change_vs_D3": [
+    -0.005578625989784557,
+    -0.030821078099195567,
+    0.022114743594776276
+   ]
+  },
+  {
+   "model": "sleep + calories + HR zone minutes",
+   "inputs": [
+    "minutesAsleep",
+    "calories",
+    "hr_zone_high"
+   ],
+   "params": 22,
+   "BIC": 36031.01690748263,
+   "phi": 0.3216055653657698,
+   "half_life_days": 0.6110095156261082,
+   "q": 0.720640284925747,
+   "effects": {
+    "minutesAsleep": 0.18123162303048967,
+    "calories": -0.18544900353943963,
+    "hr_zone_high": -0.10627175932070668
+   },
+   "loadings": {
+    "hr_nadir": -1.0,
+    "rmssd_mean": 0.727286560955771,
+    "hr_drop": -0.00500344958879673,
+    "deep_frac": -0.1115739350462877,
+    "wake_per_h": 0.013576543506582424,
+    "temp_mean": -0.1507056011916572,
+    "nadir_frac": -0.11177969021240111,
+    "rmssd_late_minus_early": -0.025573829330917067,
+    "deep_first_half": -0.1331981018359334
+   },
+   "noise": {
+    "hr_nadir": 0.07721829633367924,
+    "rmssd_mean": 0.48332396731144694,
+    "hr_drop": 0.9139919017614082,
+    "deep_frac": 0.9586337826654022,
+    "wake_per_h": 0.9254745604094853,
+    "temp_mean": 0.9160873910567009,
+    "nadir_frac": 0.9521226681149632,
+    "rmssd_late_minus_early": 0.9319722755999404,
+    "deep_first_half": 0.9549461594003846
+   },
+   "test_rmse_hr_nadir": 0.8854570150254528,
+   "test_rmse_rmssd_mean": 0.9947228652643691,
+   "hr_floor_mse_change_vs_D3": [
+    -0.013790954185254512,
+    -0.03260947087592785,
+    0.005855046568872442
+   ]
+  }
+ ]
+}

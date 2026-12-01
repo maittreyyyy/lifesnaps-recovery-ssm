@@ -1,0 +1,87 @@
+{
+ "table": [
+  {
+   "model": "carry forward (previous mood)",
+   "bal_acc": 0.357,
+   "macro_f1": 0.356,
+   "gain_vs_logistic_base": ""
+  },
+  {
+   "model": "logistic: time + previous mood",
+   "bal_acc": 0.352,
+   "macro_f1": 0.304,
+   "gain_vs_logistic_base": ""
+  },
+  {
+   "model": "LSTM: mood history",
+   "bal_acc": 0.405,
+   "macro_f1": 0.343,
+   "gain_vs_logistic_base": "+0.051 [+0.014, +0.087]"
+  },
+  {
+   "model": "LSTM: + recovery state",
+   "bal_acc": 0.413,
+   "macro_f1": 0.354,
+   "gain_vs_logistic_base": "+0.059 [+0.014, +0.105]"
+  },
+  {
+   "model": "LSTM: + night and recovery state",
+   "bal_acc": 0.345,
+   "macro_f1": 0.282,
+   "gain_vs_logistic_base": "-0.008 [-0.052, +0.035]"
+  },
+  {
+   "model": "logistic: + recovery state",
+   "bal_acc": 0.36,
+   "macro_f1": 0.313,
+   "gain_vs_logistic_base": "+0.008 [-0.005, +0.021]"
+  }
+ ],
+ "bootstrap_vs_logistic_base": {
+  "LSTM: mood history": [
+   0.05061304740765229,
+   0.014142016031575295,
+   0.08742261009597659,
+   0.9975
+  ],
+  "LSTM: + recovery state": [
+   0.05857036586682177,
+   0.01426072816825606,
+   0.10460316137609998,
+   0.9945
+  ],
+  "LSTM: + night and recovery state": [
+   -0.008342812755176144,
+   -0.051539114744239306,
+   0.034743775463564504,
+   0.3495
+  ],
+  "logistic: + recovery state": [
+   0.007624677688607008,
+   -0.005197277879759192,
+   0.020899170933817587,
+   0.8755
+  ]
+ },
+ "bootstrap_vs_lstm_history": {
+  "LSTM: + recovery state": [
+   0.007957318459169485,
+   -0.019672389310987796,
+   0.03864398918236287,
+   0.686
+  ],
+  "LSTM: + night and recovery state": [
+   -0.05895586016282843,
+   -0.09909585816798148,
+   -0.019118634928518622,
+   0.001
+  ]
+ },
+ "setup": {
+  "reports": 4943,
+  "people": 49,
+  "test_reports": 1505,
+  "seeds": 5,
+  "hidden": 32
+ }
+}

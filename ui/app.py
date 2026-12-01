@@ -14,7 +14,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-D = Path(__file__).resolve().parents[1] / "data" / "processed" / "d2"
+_P = Path(__file__).resolve().parents[1] / "data" / "processed"
+D = _P / "d3" if (_P / "d3" / "params.json").exists() else _P / "d2"   # d3: shared sleep logs removed
 st.set_page_config(page_title="Morning recovery", page_icon="🌅", layout="wide")
 
 # ---------------------------------------------------------------- look and feel
@@ -45,7 +46,7 @@ h1, h2, h3, .serif {{ font-family: 'Fraunces', Georgia, serif !important; color:
 
 if not (D / "params.json").exists():
     st.error(f"Model outputs not found in {D}. Run the export cell of notebooks/lifesnaps_analysis.ipynb "
-             "and unzip d2_export.zip there.")
+             "and unzip the export zip there.")
     st.stop()
 
 
@@ -191,7 +192,7 @@ with tab1:
                    .encode(y=alt.Y("score:Q", scale=alt.Scale(domain=[0, 100]), title="Recovery score"))
              + base.mark_circle(color=ACCENT, size=90).encode(y="score:Q", tooltip=[alt.Tooltip("score:Q", format=".0f")])
              ).properties(height=220).configure_view(strokeWidth=0).configure_axis(grid=False, labelColor=MUTED, titleColor=MUTED)
-    st.altair_chart(chart, use_container_width=True)
+    st.altair_chart(chart, width="stretch")
     st.caption("Your body tends to bounce back within a day or two, so tonight's choice mostly shapes tomorrow.")
 
     r_today = reps[(reps.id == pid) & (reps.date == today.date)]
@@ -216,14 +217,14 @@ with tab2:
         x="date:T", y="score:Q", tooltip=[alt.Tooltip("date:T", format="%d %b"), alt.Tooltip("score:Q", format=".0f")])
     mid = alt.Chart(pd.DataFrame({"y": [50]})).mark_rule(strokeDash=[4, 4], color=MUTED).encode(y="y:Q")
     st.altair_chart((line + pts + mid).properties(height=260).configure_view(strokeWidth=0)
-                    .configure_axis(grid=False, labelColor=MUTED, titleColor=MUTED), use_container_width=True)
+                    .configure_axis(grid=False, labelColor=MUTED, titleColor=MUTED), width="stretch")
     st.caption("Red dots mark nights more than one standard deviation shorter than your usual sleep; the dashed line is your usual.")
     rr = reps[(reps.id == pid) & (reps.date <= today.date)].copy(); rr["mood"] = rr.MOOD.str.capitalize()
     moods = [m.capitalize() for m in prm["cats"]]
     st.altair_chart(alt.Chart(rr).mark_circle(size=40, color="#7A5C9E").encode(
         x=alt.X("t:T", title=None), y=alt.Y("mood:N", sort=moods, title="How you felt"),
         tooltip=[alt.Tooltip("t:T", format="%d %b %H:%M"), "mood:N"]).properties(height=220)
-        .configure_view(strokeWidth=0).configure_axis(grid=False, labelColor=MUTED, titleColor=MUTED), use_container_width=True)
+        .configure_view(strokeWidth=0).configure_axis(grid=False, labelColor=MUTED, titleColor=MUTED), width="stretch")
 
 # ---------------------------------------------------------------- how it works
 with tab3:

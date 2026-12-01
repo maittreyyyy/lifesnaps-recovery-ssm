@@ -13,3 +13,4 @@ docs/*.out
 !data/processed/
 data/processed/*
 !data/processed/d2/
+!data/processed/d3/

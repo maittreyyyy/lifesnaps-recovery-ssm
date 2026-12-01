@@ -1,0 +1,13 @@
+{
+  "note": "D2 = original pipeline; D3 = 158 sleep logs shared across two participant pairs removed, stage features keyed on (id, logId)",
+  "funnel": {"D2": {"nights": 2338, "people": 57}, "D3": {"nights": 2241, "people": 55}},
+  "max_deep_frac": {"D3": 0.41},
+  "ssm_1state": {"D2": {"phi": 0.366, "b_sleep": 0.163, "b_steps_prev": -0.131, "rmssd_loading": 0.786},
+                 "D3": {"phi": 0.364, "b_sleep": 0.164, "b_steps_prev": -0.125, "rmssd_loading": 0.773}},
+  "hmm_artifact_regime": {"D2": "S5: deep_frac +2.75 SD, wake_per_h +3.13 SD, dwell 1 day", "D3": "none; no regime beyond 0.6 SD on deep_frac or wake_per_h"},
+  "hmm_logloss_K5": {"D3": {"hmm": 1.7922, "person": 1.5597, "population": 1.7975}},
+  "mood_bal_acc": {"D2": {"carry_forward": 0.357, "time_prev": 0.352, "plus_state": 0.353, "plus_night": 0.341},
+                   "D3": {"carry_forward": 0.357, "time_prev": 0.352, "plus_state": 0.360, "plus_night": 0.344}},
+  "plus_state_gain_D3": {"diff": 0.008, "ci95_people_bootstrap": [-0.005, 0.021], "p_gain_gt0": 0.88},
+  "mixed_model_D3": {"valence_slope": 0.011, "valence_ci": [-0.056, 0.078], "arousal_slope": 0.044, "arousal_p": 0.21, "people": 51, "days": 1870}
+}

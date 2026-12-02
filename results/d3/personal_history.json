@@ -1,0 +1,41 @@
+{
+ "setup": "same 49 people, 4943 reports, 1505 held out reports as the LSTM; balanced accuracy over 7 moods; gain vs logistic time + previous mood (0.352), people bootstrap",
+ "models": [
+  {
+   "model": "logistic + person mood rates (training)",
+   "bal_acc": 0.42,
+   "gain": [
+    0.068,
+    0.027,
+    0.103
+   ]
+  },
+  {
+   "model": "logistic + mood shares in last 10 reports",
+   "bal_acc": 0.425,
+   "gain": [
+    0.071,
+    0.039,
+    0.106
+   ]
+  },
+  {
+   "model": "logistic + last 10 reports + recovery state",
+   "bal_acc": 0.414,
+   "gain": [
+    0.06,
+    0.03,
+    0.092
+   ]
+  },
+  {
+   "model": "person's most common mood",
+   "bal_acc": 0.292,
+   "gain": [
+    -0.057,
+    -0.12,
+    0.005
+   ]
+  }
+ ]
+}

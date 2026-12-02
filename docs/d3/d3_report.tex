@@ -1,0 +1,162 @@
+\documentclass[conference,10pt]{IEEEtran}
+\usepackage[top=19mm,bottom=19mm,left=20mm,right=20mm,columnsep=1cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\begin{document}
+
+\title{Latent Recovery from Raw Wearable Data:\\ Refinement, Interface, and Extended Evaluation}
+\author{\IEEEauthorblockN{Maitrey Phatak}
+\IEEEauthorblockA{University of Florida, EEE6778 Applied Machine Learning II, Project Deliverable 3\\
+m.phatak@ufl.edu \quad \url{https://github.com/maittreyyyy/lifesnaps-recovery-ssm}}}
+\maketitle
+
+\begin{abstract}
+This report documents the third iteration of a pipeline that estimates a latent nightly recovery state from the raw LifeSnaps Fitbit export with a Kalman state space model and relates it to self reported mood. Three refinements were made after Deliverable 2. First, 158 sleep logs filed under two different participant IDs were found and removed, which eliminated an artifact sleep regime and an impossible deep sleep share. Second, the model inputs were rebuilt from minute level heart rate: a training impulse (TRIMP) for the previous day and the heart rate in the three hours before sleep. Third, the evaluation was made leak free, with every standardization and heart rate reference computed from training days only. On the held out 30\% of each person's days, the recovery model now explains 37\% of the variance of the overnight heart rate floor beyond the person's usual value (20\% in D2) and 27\% for HRV (9\% in D2). For mood, the recovery state still adds no reliable gain; the strongest mood predictor is the person's own recent mood mix (balanced accuracy 0.425 against 0.352 for the D2 baseline).
+\end{abstract}
+
+\section{Project Summary}
+The project asks whether nightly physiological recovery, measured by a consumer wearable, explains how people report feeling the next day. LifeSnaps \cite{lifesnaps} provides 71 participants who wore a Fitbit Sense for about two months, with intraday physiology and three scheduled mood prompts per day. Deliverable 2 built the extraction pipeline from 9.1\,GB of raw records, a scalar recovery state fitted by a Kalman filter \cite{kalman}, mood models with held out evaluation, and a Streamlit interface. It reported a plausible recovery state and no reliable mood gain.
+
+The instructor's feedback on the proposal asked how the latent recovery state would beat deep state space \cite{deepstate,dkf} and sequence models \cite{umematsu} for wearable mood prediction, and whether it behaves like physiological recovery. Deliverable 3 answers both parts with evidence. The recovery state now predicts held out physiology substantially better, and its input effects have the direction expected from training load theory \cite{banister}. An LSTM baseline shows that sequence models gain over the D2 baseline from mood history, not from physiology, and that the same gain is available from a logistic model on recent mood shares. Mood prediction is therefore treated as a negative result with a clear explanation, and the recovery state is presented as a physiological forecast.
+
+\section{Updated System Architecture}
+Fig.~\ref{fig:arch} shows the D3 pipeline. The raw BSON export is streamed once into Parquet and queried with DuckDB \cite{duckdb}. Blue boxes are new or changed in D3. Cleaning now removes shared sleep logs, and all joins between nights and sleep stages use the pair (participant ID, log ID). A new branch computes day load from minute heart rate. Per person standardization uses training days only. The Kalman model takes the new inputs, and the evaluation stage adds an LSTM baseline and a people level bootstrap. The Streamlit app \cite{streamlit} reads the cleaned exports and falls back to the D2 exports if they are missing.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=0.92\textwidth]{architecture_d3.png}
+\caption{D3 pipeline from the raw export to the interface. Blue: changed or added in D3.}
+\label{fig:arch}
+\end{figure*}
+
+\textbf{Model.} The recovery state $x_t$ for night $t$ is scalar and follows
+\begin{equation}
+x_{t} = \phi\, x_{t-1} + \mathbf{b}^{\top}\mathbf{u}_t + w_t,\quad w_t\sim\mathcal{N}(0,q),
+\end{equation}
+\begin{equation}
+y_{t,k} = c_k\, x_t + d_k + v_{t,k},\quad v_{t,k}\sim\mathcal{N}(0,r_k),
+\end{equation}
+where $\mathbf{y}_t$ holds nine standardized night features (heart rate floor, HRV, fragmentation, and stage shares) and $\mathbf{u}_t$ holds the inputs. The loading of the heart rate floor is fixed at $-1$ to set the sign and scale, so a higher state means a lower overnight heart rate. Missing features are skipped in the update. Parameters are fitted by maximum likelihood with L-BFGS-B, and the filter is run in information form so that any subset of features can update the state.
+
+\textbf{Inputs.} D2 used sleep duration and the previous day's steps. D3 uses sleep duration, the Banister TRIMP \cite{banister} of the previous day, and the mean heart rate in the three hours before sleep onset. TRIMP sums $0.64\,x\,e^{1.92x}$ per minute, where $x$ is the fraction of heart rate reserve; resting and maximum heart rate per person come from training days only. TRIMP enters as $\log(1+\text{TRIMP})$. The minute series contains 5.5M rows across 63 participants, with 94\% day coverage.
+
+\section{Refinements Since Deliverable 2}
+\textbf{Shared sleep logs.} A share of deep sleep above 1 for some nights revealed that sleep stage features were joined on log ID alone. Tracing it showed 158 sleep logs that appear under two participant IDs, in two pairs. The paired participants are different people: their overnight heart rates are uncorrelated ($r\approx-0.02$, mean difference 7\,bpm) and their mood reports differ. Device reuse between study participants is a documented source of mixed records in Fitbit research data \cite{fitabase}. All shared logs were dropped and every join was keyed on (ID, log ID). The cleaned funnel holds 2{,}241 nights from 55 participants (2{,}338 from 57 in D2), and the maximum deep sleep share is now 0.41. The D2 report stated that one participant took part in both study rounds; the shared logs are the likely source of that observation, so D3 no longer makes the claim.
+
+\textbf{Effect of cleaning.} The recovery model is stable: persistence $\phi$ moves from 0.366 to 0.364 and the HRV loading from 0.786 to 0.773. The five regime hidden Markov model from D2 had one regime with deep sleep $+2.75$\,SD and wake ups $+3.13$\,SD that lasted one day; after cleaning no regime exceeds 0.6\,SD on either feature. That regime was an artifact of the shared logs.
+
+\textbf{New inputs.} Inputs were screened one family at a time against the D2 model by BIC and held out error. Daily energy expenditure plus minutes in the high heart rate zones lowered BIC by 63 but did not reduce held out error reliably. Minute level TRIMP and evening heart rate gave the large gain reported in Section~\ref{sec:eval}. Mood and place reports, sleep debt over three nights, REM share, respiratory rate, SpO$_2$, the Fitbit stress score, oxygen variation, and a slowly drifting personal baseline did not improve held out error.
+
+\textbf{Leak free evaluation.} In D2, z scores used each person's full record. In D3 each feature and input is standardized with the person's training mean and standard deviation, and the TRIMP heart rate references come from training days only. The held out set is the last 30\% of each person's days. Recomputing the D2 model under these rules gives the D2 row in Table~\ref{tab:rec}.
+
+\textbf{App on cleaned data.} The interface now reads the cleaned D3 exports. It still runs the sleep and steps model, because both inputs are things a user can plan. Evening heart rate is measured just before sleep and partly reflects the state the model is trying to estimate, so it supports forecasting the next morning better than it supports planning the day. A smoke test with Streamlit's AppTest runs the app end to end.
+
+\section{Interface Improvements}
+Fig.~\ref{fig:ui} compares the D2 interface with the D3 morning brief for the same participant and morning. The D3 redesign makes four changes. The score is shown as a ring with a plain label and its change from yesterday. A one sentence summary of the night replaces the separate advice banner, and each of the four comparison cards states what direction is good (for example, ``Lower means better recovery''). A two week ribbon colors each morning by whether it was above or below the person's usual value, which places today's score in context without a chart axis. The planner replaces two continuous sliders with five discrete choices for sleep and activity and shows tomorrow's expected score as a second ring; the D2 three day decay chart was removed because it implied a confidence that the model does not have beyond one night. The ``How it works'' tab explains the score, the inputs, and the mood result in plain language.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.48\textwidth]{ui_d2_today.png}\hfill
+\includegraphics[width=0.48\textwidth]{ui_d3_today.png}
+\caption{Left: D2 interface. Right: D3 morning brief. Same participant (011ccb) and morning (Tuesday 18 January 2022, score 99).}
+\label{fig:ui}
+\end{figure*}
+
+\section{Extended Evaluation}\label{sec:eval}
+\textbf{Recovery: D2 against D3.} Table~\ref{tab:rec} compares the three input sets under the leak free protocol. ``Explained'' is $1-\text{RMSE}^2/\text{RMSE}_0^2$, where $\text{RMSE}_0$ is the error of predicting each person's usual value (1.127 for the heart rate floor, 1.203 for HRV, in training SD units). The interval is a 95\% people level paired bootstrap of the change in held out mean squared error of the heart rate floor relative to D2.
+
+\begin{table*}[t]
+\centering
+\caption{Recovery model on held out nights (strict protocol).}
+\label{tab:rec}
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{lccccc}
+\toprule
+Inputs & BIC & $q$ & HR floor explained & HRV explained & $\Delta$MSE HR [95\% CI]\\
+\midrule
+sleep + steps (D2) & 36323 & 0.77 & 20\% & 9\% & reference\\
+sleep + energy + zones & 36260 & 0.74 & 21\% & 9\% & $-0.013$ [$-0.041$, $0.016$]\\
+sleep + TRIMP + evening HR & \textbf{35925} & 0.49 & \textbf{37\%} & \textbf{27\%} & $-0.217$ [$-0.327$, $-0.107$]\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The D3 inputs lower BIC by 398, nearly double the explained variance of the heart rate floor, and triple it for HRV (Fig.~\ref{fig:expl}). The process noise $q$ falls from 0.77 to 0.49, so the new inputs explain much of the night to night change that D2 attributed to noise. The bootstrap interval for the error change excludes zero.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.85\linewidth]{d2_vs_d3_explained.png}
+\caption{Held out variance explained beyond each person's usual value.}
+\label{fig:expl}
+\end{figure}
+
+\textbf{Does the state behave like recovery?} Fig.~\ref{fig:eff} shows the input effects in state SD per input SD. Longer sleep raises next morning recovery ($+0.19$). A harder previous day lowers it ($-0.17$ for TRIMP), as the fatigue term of the Banister model predicts \cite{banister}. A higher evening heart rate lowers it most ($-0.38$). In D2 the load term was steps, which mixes walking with exercise intensity; TRIMP weights minutes by heart rate reserve and gives a similar effect with a clearer meaning. The evening heart rate effect is the strongest but is the least causal: alcohol, late meals, stress, and late exercise all raise it, and it also partly measures the same autonomic state the model estimates.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=0.8\textwidth]{input_effects_d2_d3.png}
+\caption{Input effects on the next morning recovery state. Blue raises recovery, orange lowers it.}
+\label{fig:eff}
+\end{figure*}
+
+\textbf{Nights outside the study window.} Fitting on nights outside the scheduled study window raised $\phi$ to 0.525. This came from shifts in personal baseline between periods (24 of 36 people shifted by more than 0.5\,SD), not from stronger night to night carry over, so the in window estimate is kept.
+
+\textbf{Mood: baselines and the LSTM.} Mood is the next scheduled report among seven classes (chance 0.143), over 49 participants, 4{,}943 reports, and 1{,}505 held out reports. Table~\ref{tab:mood} gives balanced accuracy and the bootstrap gain over the D2 logistic baseline (time of day and previous mood). Each LSTM has 32 hidden units and is trained with five seeds and validation early stopping.
+
+\begin{table}[t]
+\centering
+\caption{Next mood report, balanced accuracy on held out reports.}
+\label{tab:mood}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{lcc}
+\toprule
+Model & Bal.\ acc. & Gain [95\% CI]\\
+\midrule
+carry forward previous mood & 0.357 & \\
+logistic: time + prev.\ mood (D2) & 0.352 & reference\\
+logistic: + recovery state & 0.360 & $+0.008$ [$-0.005$, $0.021$]\\
+LSTM: mood history & 0.405 & $+0.051$ [$0.014$, $0.087$]\\
+LSTM: + recovery state & 0.413 & $+0.059$ [$0.014$, $0.105$]\\
+LSTM: + night feat.\ + state & 0.345 & $-0.008$ [$-0.052$, $0.035$]\\
+logistic: + last 10 reports & \textbf{0.425} & $+0.071$ [$0.039$, $0.106$]\\
+logistic: + last 10 + state & 0.414 & $+0.060$ [$0.030$, $0.092$]\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The LSTM on mood history beats the D2 baseline. Adding the recovery state changes it by $+0.008$ (95\% CI $-0.020$ to $+0.039$), and adding the nine night features makes it worse by $0.059$ (CI $-0.099$ to $-0.019$). The loss curves in Fig.~\ref{fig:loss} show why: with night features, training loss keeps falling while validation loss rises after about 40 epochs, so the model memorizes physiology that does not generalize to mood. A logistic model on the share of each mood in the person's last 10 reports reaches 0.425 and matches or exceeds every LSTM. The gain from sequence models therefore comes from a person's recent mood mix, which a simple model captures. The confusion matrix (Fig.~\ref{fig:conf}) shows Neutral (0.74) and Alert (0.61) are recognized well, while Tired (0.20) and Tense (0.19) are near chance: Tired is often predicted as Neutral (0.23), Tense as Sad (0.22), and Happy as Rested (0.23). Tired is the mood a recovery signal should help most, and it remains the hardest class.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=0.9\textwidth]{lstm_loss_curves.png}
+\caption{LSTM training and validation loss, five seeds each. The night feature model overfits.}
+\label{fig:loss}
+\end{figure*}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.85\linewidth]{lstm_confusion.png}
+\caption{Confusion matrix of the LSTM with the recovery state, held out reports.}
+\label{fig:conf}
+\end{figure}
+
+\textbf{Other mood tests on cleaned data.} A mixed model of daily valence on the recovery state gives a slope of 0.011 (95\% CI $-0.056$ to $0.078$; 51 people, 1{,}870 days), and of arousal 0.044 ($p=0.21$). The five regime hidden Markov model predicts mood no better than the population rate (log loss 1.792 against 1.798) and worse than each person's own rate (1.560). Baseline PANAS, STAI, and Big Five scores do not moderate the relation; conscientiousness is borderline ($p\approx0.05$) and is not interpreted.
+
+\textbf{Answer to the novelty question.} The recovery state beats its own D2 version clearly on held out physiology, and its input effects follow training load theory. On mood, neither the recovery state nor an LSTM over physiology beats a person's own recent mood mix. This agrees with an independent LifeSnaps benchmark that found persistence hard to beat \cite{gavai}. The contribution is a transparent, leak free recovery forecast from raw data, together with a documented negative result for mood.
+
+\section{Responsible AI Reflection}
+\textbf{Data quality.} The shared sleep logs show that wearable research data can silently mix two people. The pipeline now checks that each log belongs to one participant and reports the funnel at every step. \textbf{Leakage.} Personal baselines computed on the full record let test days shape the inputs; all references are now fitted on training days only. \textbf{Privacy.} LifeSnaps is anonymized and released under CC BY 4.0. The app stores only participant codes, dates, z scores, and mood labels. Evening heart rate and TRIMP reveal daily routine, so a live version would keep them on the device. \textbf{Fairness.} The cohort is 71 adults from four European countries using one device model; the parameters may not transfer to other groups, skin tones, or devices. \textbf{Trust.} The interface shows a score relative to the person's own usual night, says what each direction means, and states in ``How it works'' that the score does not predict mood. The planner uses only plannable inputs. \textbf{Misuse.} The score is a research estimate, not a clinical measure or a training prescription.
+
+\section{Next Steps for Deliverable 4}
+Test the heteroscedastic, Student $t$, switching, and hierarchical variants already implemented; validate on an external dataset with daily affect reports; compare with a deep state space model under the same protocol; and record the demo.
+
+\begin{thebibliography}{10}
+\bibitem{lifesnaps} S. Yfantidou et al., ``LifeSnaps, a 4 month multi modal dataset capturing unobtrusive snapshots of our lives in the wild,'' \emph{Scientific Data}, vol. 9, 663, 2022.
+\bibitem{kalman} R. E. Kalman, ``A new approach to linear filtering and prediction problems,'' \emph{J. Basic Eng.}, vol. 82, no. 1, pp. 35--45, 1960.
+\bibitem{banister} E. W. Banister, T. W. Calvert, M. V. Savage, and T. Bach, ``A systems model of training for athletic performance,'' \emph{Aust. J. Sports Med.}, vol. 7, pp. 57--61, 1975.
+\bibitem{deepstate} S. S. Rangapuram et al., ``Deep state space models for time series forecasting,'' in \emph{Proc. NeurIPS}, 2018.
+\bibitem{dkf} R. G. Krishnan, U. Shalit, and D. Sontag, ``Deep Kalman filters,'' arXiv:1511.05121, 2015.
+\bibitem{umematsu} T. Umematsu, A. Sano, S. Taylor, and R. W. Picard, ``Improving students' daily life stress forecasting using LSTM neural networks,'' in \emph{Proc. IEEE BHI}, 2019.
+\bibitem{gavai} A. Gavai and J. Heringa, ``When do learned representations improve longitudinal health prediction? A persistence anchored, information matched benchmark of wearable data and personalized models,'' Zenodo, 2026.
+\bibitem{duckdb} M. Raasveldt and H. M\"uhleisen, ``DuckDB: an embeddable analytical database,'' in \emph{Proc. SIGMOD}, 2019.
+\bibitem{streamlit} Streamlit, ``Streamlit documentation,'' docs.streamlit.io, accessed Dec. 2026.
+\bibitem{fitabase} Fitabase, ``Fitabase knowledge base,'' fitabase.com, accessed Dec. 2026.
+\end{thebibliography}
+\end{document}

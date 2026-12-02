@@ -1,0 +1,6 @@
+{"note": "All per person standardization and the TRIMP resting and maximum heart rate use training days only (last 30% of each person's days held out).",
+ "guess_usual_rmse": {"hr_floor": 1.1269, "hrv": 1.2027},
+ "models": [
+  {"model": "D2/D3: sleep + steps", "BIC": 36323.3, "q": 0.773, "rmse_hr_floor": 1.0100, "explained_hr_floor": 0.20, "rmse_hrv": 1.1490, "explained_hrv": 0.09, "effects": {"sleep": 0.180, "steps_prev": -0.155}},
+  {"model": "sleep + energy + HR zones", "BIC": 36259.9, "q": 0.737, "rmse_hr_floor": 1.0033, "explained_hr_floor": 0.21, "rmse_hrv": 1.1444, "explained_hrv": 0.09, "hr_mse_change_vs_d2": [-0.0134, -0.0410, 0.0155]},
+  {"model": "sleep + TRIMP + evening HR", "BIC": 35925.3, "q": 0.485, "rmse_hr_floor": 0.8961, "explained_hr_floor": 0.37, "rmse_hrv": 1.0310, "explained_hrv": 0.27, "effects": {"sleep": 0.190, "trimp": -0.173, "evening_hr": -0.376}, "hr_mse_change_vs_d2": [-0.2171, -0.3266, -0.1065]}]}

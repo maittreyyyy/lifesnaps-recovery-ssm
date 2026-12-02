@@ -1,0 +1,8 @@
+{"held_out": "last 30% of each person's days, same as recovery_inputs.py",
+ "models": [
+  {"model": "base: sleep + energy + HR zones", "BIC": 36031.0, "phi": 0.322, "q": 0.721, "rmse_hr_floor": 0.8855, "rmse_hrv": 0.9947},
+  {"model": "sleep + TRIMP", "BIC": 35911.6, "phi": 0.280, "q": 0.666, "rmse_hr_floor": 0.8433, "rmse_hrv": 0.9639, "effects": {"sleep": 0.153, "trimp": -0.352}, "hr_mse_change": [-0.0729, -0.1056, -0.0405]},
+  {"model": "base + evening HR", "BIC": 35723.9, "phi": 0.299, "q": 0.470, "rmse_hr_floor": 0.7980, "rmse_hrv": 0.8997, "hr_mse_change": [-0.1473, -0.2261, -0.0633]},
+  {"model": "base + late TRIMP", "BIC": 35892.3, "phi": 0.318, "q": 0.585, "rmse_hr_floor": 0.8355, "rmse_hrv": 0.9490, "hr_mse_change": [-0.0860, -0.1426, -0.0214]},
+  {"model": "sleep + TRIMP + evening HR", "BIC": 35692.3, "phi": 0.280, "q": 0.471, "rmse_hr_floor": 0.7857, "rmse_hrv": 0.8934, "effects": {"sleep": 0.189, "trimp": -0.155, "evening_hr": -0.391}, "hr_mse_change": [-0.1668, -0.2460, -0.0814]},
+  {"model": "base + TRIMP + evening HR", "BIC": 35711.2, "phi": 0.279, "q": 0.471, "rmse_hr_floor": 0.7852, "rmse_hrv": 0.8928, "hr_mse_change": [-0.1675, -0.2470, -0.0819]}]}

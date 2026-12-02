@@ -46,7 +46,8 @@ Reports: `docs/d2/preliminary_report.pdf` (Deliverable 2), `docs/technical_bluep
 ```
 data/raw/          LifeSnaps CSVs (CC BY 4.0, see data/README.md)
 data/processed/d3/ cleaned exports used by the app (d2/ kept as fallback), day load inputs
-notebooks/         setup.ipynb (Deliverable 1); lifesnaps_analysis.ipynb (raw data to models, Deliverable 2)
+notebooks/         setup.ipynb (Deliverable 1); lifesnaps_analysis.ipynb (raw data to models, Deliverable 2);
+                   d3_evaluation.ipynb (Deliverable 3 evaluation with outputs)
 src/               prepare.py, lssm.py (Stage 1); strict_eval.py, recovery_inputs*.py, lstm_baseline.py,
                    personal_history.py, ssm_extensions.py (D3)
 ui/                app.py: Streamlit recovery explorer
@@ -80,7 +81,8 @@ streamlit run ui/app.py
 ```
 Pick a participant in the sidebar, move the replay slider to any morning, and use the what if sliders.
 
-**3. D3 evaluation** (uses the committed files in `data/processed/d3/`):
+**3. D3 evaluation** (uses the committed files in `data/processed/d3/`). `notebooks/d3_evaluation.ipynb` runs all of the
+steps below with outputs saved (about 4 minutes on a laptop CPU); the scripts can also be run directly:
 ```bash
 python src/strict_eval.py          # recovery model, D2 vs D3 inputs, leak free (main D3 result)
 python src/recovery_inputs.py      # input screening (energy, HR zones)

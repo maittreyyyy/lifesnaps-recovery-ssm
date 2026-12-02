@@ -42,7 +42,7 @@ where $\mathbf{y}_t$ holds nine standardized night features (heart rate floor, H
 \textbf{Inputs.} D2 used sleep duration and the previous day's steps. D3 uses sleep duration, the Banister TRIMP \cite{banister} of the previous day, and the mean heart rate in the three hours before sleep onset. TRIMP sums $0.64\,x\,e^{1.92x}$ per minute, where $x$ is the fraction of heart rate reserve; resting and maximum heart rate per person come from training days only. TRIMP enters as $\log(1+\text{TRIMP})$. The minute series contains 5.5M rows across 63 participants, with 94\% day coverage.
 
 \section{Refinements Since Deliverable 2}
-\textbf{Shared sleep logs.} A share of deep sleep above 1 for some nights revealed that sleep stage features were joined on log ID alone. Tracing it showed 158 sleep logs that appear under two participant IDs, in two pairs. The paired participants are different people: their overnight heart rates are uncorrelated ($r\approx-0.02$, mean difference 7\,bpm) and their mood reports differ. Device reuse between study participants is a documented source of mixed records in Fitbit research data \cite{fitabase}. All shared logs were dropped and every join was keyed on (ID, log ID). The cleaned funnel holds 2{,}241 nights from 55 participants (2{,}338 from 57 in D2), and the maximum deep sleep share is now 0.41. The D2 report stated that one participant took part in both study rounds; the shared logs are the likely source of that observation, so D3 no longer makes the claim.
+\textbf{Shared sleep logs.} A share of deep sleep above 1 for some nights revealed that sleep stage features were joined on log ID alone. Tracing it showed 158 sleep logs that appear under two participant IDs, in two pairs. The paired participants are different people: their overnight heart rates are uncorrelated ($r\approx-0.02$, mean difference 7\,bpm) and their mood reports differ. All shared logs were dropped and every join was keyed on (ID, log ID). The cleaned funnel holds 2{,}241 nights from 55 participants (2{,}338 from 57 in D2), and the maximum deep sleep share is now 0.41. The D2 report stated that one participant took part in both study rounds; the shared logs are the likely source of that observation, so D3 no longer makes the claim.
 
 \textbf{Effect of cleaning.} The recovery model is stable: persistence $\phi$ moves from 0.366 to 0.364 and the HRV loading from 0.786 to 0.773. The five regime hidden Markov model from D2 had one regime with deep sleep $+2.75$\,SD and wake ups $+3.13$\,SD that lasted one day; after cleaning no regime exceeds 0.6\,SD on either feature. That regime was an artifact of the shared logs.
 
@@ -53,7 +53,7 @@ where $\mathbf{y}_t$ holds nine standardized night features (heart rate floor, H
 \textbf{App on cleaned data.} The interface now reads the cleaned D3 exports. It still runs the sleep and steps model, because both inputs are things a user can plan. Evening heart rate is measured just before sleep and partly reflects the state the model is trying to estimate, so it supports forecasting the next morning better than it supports planning the day. A smoke test with Streamlit's AppTest runs the app end to end.
 
 \section{Interface Improvements}
-Fig.~\ref{fig:ui} compares the D2 interface with the D3 morning brief for the same participant and morning. The D3 redesign makes four changes. The score is shown as a ring with a plain label and its change from yesterday. A one sentence summary of the night replaces the separate advice banner, and each of the four comparison cards states what direction is good (for example, ``Lower means better recovery''). A two week ribbon colors each morning by whether it was above or below the person's usual value, which places today's score in context without a chart axis. The planner replaces two continuous sliders with five discrete choices for sleep and activity and shows tomorrow's expected score as a second ring; the D2 three day decay chart was removed because it implied a confidence that the model does not have beyond one night. The ``How it works'' tab explains the score, the inputs, and the mood result in plain language.
+Fig.~\ref{fig:ui} compares the D2 interface with the D3 morning brief for the same participant and morning. The D3 redesign makes four changes. The score is shown as a ring with a plain label and its change from yesterday. A one sentence summary of the night replaces the separate advice banner, and each of the four comparison cards states what direction is good (for example, ``Lower means better recovery''). A two week ribbon colors each morning by whether it was above or below the person's usual value, which places today's score in context without a chart axis. The planner replaces two continuous sliders with five discrete choices for sleep and activity and shows tomorrow's expected score as a second ring; the D2 three day decay chart was removed. The ``How it works'' tab explains the score, the inputs, and the mood result in plain language.
 
 \begin{figure*}[t]
 \centering
@@ -97,8 +97,6 @@ The D3 inputs lower BIC by 398, nearly double the explained variance of the hear
 \caption{Input effects on the next morning recovery state. Blue raises recovery, orange lowers it.}
 \label{fig:eff}
 \end{figure*}
-
-\textbf{Nights outside the study window.} Fitting on nights outside the scheduled study window raised $\phi$ to 0.525. This came from shifts in personal baseline between periods (24 of 36 people shifted by more than 0.5\,SD), not from stronger night to night carry over, so the in window estimate is kept.
 
 \textbf{Mood: baselines and the LSTM.} Mood is the next scheduled report among seven classes (chance 0.143), over 49 participants, 4{,}943 reports, and 1{,}505 held out reports. Table~\ref{tab:mood} gives balanced accuracy and the bootstrap gain over the D2 logistic baseline (time of day and previous mood). Each LSTM has 32 hidden units and is trained with five seeds and validation early stopping.
 
@@ -157,6 +155,5 @@ Test the heteroscedastic, Student $t$, switching, and hierarchical variants alre
 \bibitem{gavai} A. Gavai and J. Heringa, ``When do learned representations improve longitudinal health prediction? A persistence anchored, information matched benchmark of wearable data and personalized models,'' Zenodo, 2026.
 \bibitem{duckdb} M. Raasveldt and H. M\"uhleisen, ``DuckDB: an embeddable analytical database,'' in \emph{Proc. SIGMOD}, 2019.
 \bibitem{streamlit} Streamlit, ``Streamlit documentation,'' docs.streamlit.io, accessed Dec. 2026.
-\bibitem{fitabase} Fitabase, ``Fitabase knowledge base,'' fitabase.com, accessed Dec. 2026.
 \end{thebibliography}
 \end{document}
